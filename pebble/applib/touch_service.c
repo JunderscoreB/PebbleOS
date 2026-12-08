@@ -22,9 +22,11 @@ static TouchServiceState *prv_get_state(void) {
   switch (task) {
     case PebbleTask_App:
       // Touch is reserved for watchapps; watchfaces must not consume it.
-      if (sys_app_is_watchface()) {
-        return nullptr;
-      }
+      // --- PATCH BEGIN: allow-watchface-touch ---
+      // if (sys_app_is_watchface()) {
+      // return nullptr;
+      // }
+      // --- PATCH END ---
       return app_state_get_touch_service_state();
     case PebbleTask_KernelMain:
       return kernel_applib_get_touch_service_state();
@@ -69,6 +71,11 @@ static void prv_update_subscription(TouchServiceState *state) {
 }
 
 void touch_service_set_system_handler(TouchServiceHandler handler, void *context) {
+  // --- PATCH BEGIN: watchface-no-system-touch-nav ---
+  if (pebble_task_get_current() == PebbleTask_App && sys_app_is_watchface()) {
+    return;
+  }
+  // --- PATCH END ---
   TouchServiceState *state = prv_get_state();
   if (!state) {
     return;
