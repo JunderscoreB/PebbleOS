@@ -6,6 +6,7 @@
 
 #include <pebble/process_management/app_manager.h>
 #include <pebble/services/light.h>
+#include <pebble/services/touch/touch.h>
 #include <pebble/services/touch/touch_session.h>
 #include <pebble/shell/prefs.h>
 #include <pebble/ui/modals/modal_manager.h>
@@ -38,6 +39,13 @@ bool touch_session_is_active(void) {
   // touch-follows-light behavior unconditional.
   return true;
 #else
+  // --- PATCH BEGIN: raw-subscriber-active-touch-session ---
+  // Allow raw-subscribed watchfaces to receive navigational touch events
+  // immediately while preserving idle-watchface gating for non-touch faces.
+  if (touch_has_app_subscribers()) {
+    return true;
+  }
+  // --- PATCH END ---
   if (pbl_uptime_ticks() < s_armed_until) {
     return true;
   }
